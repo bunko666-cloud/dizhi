@@ -1,0 +1,20 @@
+        proname         | provolatile | proparallel | proisstrict |                                                  args                                                   |  result   
+------------------------+-------------+-------------+-------------+---------------------------------------------------------------------------------------------------------+-----------
+ dizhi_allocate_equal   | i           | s           | t           | total numeric, parts integer, scale integer DEFAULT 0                                                   | numeric[]
+ dizhi_allocate_exact   | i           | s           | t           | total numeric, weights numeric[], scale integer DEFAULT 0                                               | numeric[]
+ dizhi_amortize_period  | i           | s           | t           | principal numeric, annual_rate numeric, periods integer, target_period integer, scale integer DEFAULT 0 | jsonb
+ dizhi_amortize_summary | i           | s           | t           | principal numeric, annual_rate numeric, periods integer, scale integer DEFAULT 0                        | jsonb
+ dizhi_cagr             | i           | s           | t           | begin_val numeric, end_val numeric, years numeric                                                       | numeric
+ dizhi_effective_rate   | i           | s           | t           | amount numeric, brackets numeric[], rates numeric[]                                                     | numeric
+ dizhi_npv              | i           | s           | t           | rate numeric, cashflows numeric[]                                                                       | numeric
+ dizhi_pmt              | i           | s           | t           | principal numeric, annual_rate numeric, periods integer, scale integer DEFAULT 0                        | numeric
+ dizhi_prorate_days     | i           | s           | t           | amount numeric, used_days integer, total_days integer, scale integer DEFAULT 0                          | numeric
+ dizhi_reconcile_diff   | i           | s           | t           | expected numeric, actual numeric, tolerance numeric DEFAULT 0                                           | jsonb
+ dizhi_round_half_even  | i           | s           | t           | val numeric, scale integer DEFAULT 0                                                                    | numeric
+ dizhi_round_tw_tax     | i           | s           | t           | val numeric                                                                                             | bigint
+ dizhi_tiered_fee       | i           | s           | t           | amount numeric, brackets numeric[], rates numeric[]                                                     | numeric
+ dizhi_tw_amount_upper  | i           | s           | t           | amount bigint                                                                                           | text
+ dizhi_tw_vat_add       | i           | s           | t           | net_amount numeric, tax_rate numeric DEFAULT 0.05                                                       | jsonb
+ dizhi_tw_vat_split     | i           | s           | t           | gross_amount numeric, tax_rate numeric DEFAULT 0.05                                                     | jsonb
+(16 rows)
+

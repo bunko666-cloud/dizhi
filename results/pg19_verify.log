@@ -1,0 +1,914 @@
+Pager usage is off.
+BEGIN
+SET
+SET
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+=== T01 catalog ===
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+=== T02 dizhi_allocate_exact ===
+ sample_allocate_exact 
+-----------------------
+ {167,333,500}
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_true 
+---------
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T03 dizhi_allocate_equal ===
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T04 dizhi_round_half_even ===
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T05 dizhi_round_tw_tax ===
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T06 dizhi_tw_vat_split ===
+                   sample_vat_split                    
+-------------------------------------------------------
+ {"net": 1000, "tax": 50, "rate": 0.05, "gross": 1050}
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_true 
+---------
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T07 dizhi_tw_vat_add ===
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T08 dizhi_tiered_fee & T09 dizhi_effective_rate ===
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T10 dizhi_pmt ===
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T11 dizhi_amortize_summary & dizhi_amortize_period ===
+                                         sample_amortize_summary                                         
+---------------------------------------------------------------------------------------------------------
+ {"pmt": 84421, "periods": 12, "last_payment": 84415, "total_payment": 1013046, "total_interest": 13046}
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_true 
+---------
+ 
+(1 row)
+
+ ck_true 
+---------
+ 
+(1 row)
+
+ ck_true 
+---------
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T12 dizhi_npv ===
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T13 dizhi_cagr ===
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T14 dizhi_tw_amount_upper ===
+  sample_tw_amount_upper  
+--------------------------
+ 壹佰貳拾參萬肆仟伍佰元整
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T15 dizhi_reconcile_diff ===
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T16 dizhi_prorate_days ===
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+ ck_err 
+--------
+ 
+(1 row)
+
+=== T17 Generated Column & Expression Index ===
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+INSERT 0 3
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+ ck 
+----
+ 
+(1 row)
+
+=== SUMMARY ===
+ total_checks | passed | failed 
+--------------+--------+--------
+          171 |    171 |      0
+(1 row)
+
+ id | item | got | expected 
+----+------+-----+----------
+(0 rows)
+
+ROLLBACK

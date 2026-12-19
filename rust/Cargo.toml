@@ -1,0 +1,30 @@
+[package]
+name = "dizhi"
+version = "0.1.0"
+edition = "2021"
+description = "dizhi (帝雉) — Commercial allocation, Taiwan VAT, progressive tiered fees, installment amortization, NPV/CAGR & Taiwan uppercase currency functions for PostgreSQL in Rust (pgrx)"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[[bin]]
+name = "pgrx_embed_dizhi"
+path = "./src/bin/pgrx_embed.rs"
+
+[features]
+default = ["pg19"]
+pg19 = ["pgrx/pg19", "pgrx-tests/pg19"]
+pg_test = []
+
+[dependencies]
+pgrx = "=0.19.5"
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+
+[dev-dependencies]
+pgrx-tests = "=0.19.5"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

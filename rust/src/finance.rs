@@ -554,3 +554,211 @@ pub fn prorate_days(amount: &BigDec, used_days: i32, total_days: i32, scale: i32
     let num = amount.mul(&BigDec::from_i64(used_days as i64));
     num.div_round_half_away(&BigDec::from_i64(total_days as i64), scale)
 }
+
+// =========================================================================
+// Group E (0.2.0): IRR, XIRR, MIRR
+// =========================================================================
+
+const RATE_SCALE: i32 = 8;
+const MAX_CASHFLOWS: usize = 10_000;
+
+fn cf_to_f64(cashflows: &[BigDec], name: &str) -> Result<Vec<f64>, ParamError> {
+    if cashflows.len() < 2 {
+        return Err(ParamError(format!("{name} must contain at least 2 cash flows")));
+    }
+    if cashflows.len() > MAX_CASHFLOWS {
+        return Err(ParamError(format!(
+            "{name} must contain at most {MAX_CASHFLOWS} cash flows"
+        )));
+    }
+    let mut out = Vec::with_capacity(cashflows.len());
+    let mut pos = false;
+    let mut neg = false;
+    for cf in cashflows {
+        let v = cf.to_f64()?;
+        if !v.is_finite() {
+            return Err(ParamError(format!("{name} must contain only finite values")));
+        }
+        if v > 0.0 {
+            pos = true;
+        }
+        if v < 0.0 {
+            neg = true;
+        }
+        out.push(v);
+    }
+    if !pos || !neg {
+        return Err(ParamError(format!(
+            "{name} must contain at least one positive and one negative cash flow"
+        )));
+    }
+    Ok(out)
+}
+
+fn rate_from_f64(v: f64) -> Result<BigDec, ParamError> {
+    if !v.is_finite() {
+        return Err(ParamError("rate result is not finite".to_string()));
+    }
+    let formatted = format!("{v:.15}");
+    let dec = BigDec::parse(&formatted)?;
+    Ok(dec.round_half_away(RATE_SCALE))
+}
+
+fn xnpv(rate: f64, cfs: &[f64], years: &[f64]) -> f64 {
+    let mut s = 0.0;
+    for (cf, t) in cfs.iter().zip(years.iter()) {
+        s += cf / (1.0 + rate).powf(*t);
+    }
+    s
+}
+
+fn dxnpv(rate: f64, cfs: &[f64], years: &[f64]) -> f64 {
+    let mut s = 0.0;
+    for (cf, t) in cfs.iter().zip(years.iter()) {
+        if *t != 0.0 {
+            s += -t * cf / (1.0 + rate).powf(*t + 1.0);
+        }
+    }
+    s
+}
+
+/// Solve sum cf_i / (1+r)^t_i = 0 for r > -1.
+fn solve_rate(cfs: &[f64], years: &[f64], guess: f64, label: &str) -> Result<f64, ParamError> {
+    if guess <= -1.0 || !guess.is_finite() {
+        return Err(ParamError("guess must be a finite rate > -1".to_string()));
+    }
+    let mut r = guess;
+    for _ in 0..100 {
+        let f = xnpv(r, cfs, years);
+        let d = dxnpv(r, cfs, years);
+        if !f.is_finite() || !d.is_finite() || d == 0.0 {
+            break;
+        }
+        let next = r - f / d;
+        if !next.is_finite() || next <= -1.0 {
+            break;
+        }
+        if (next - r).abs() <= 1e-12 * (1.0 + next.abs()) {
+            return Ok(next);
+        }
+        r = next;
+    }
+
+    // Bisection fallback: scan for a sign change on (-1, hi].
+    let mut brackets: Vec<(f64, f64)> = Vec::new();
+    let mut prev_r = -0.999999;
+    let mut prev_f = xnpv(prev_r, cfs, years);
+    let mut step = 0.01;
+    let mut cur = prev_r;
+    while cur < 1.0e6 {
+        cur += step;
+        if cur > 10.0 {
+            step = (step * 1.5).min(1000.0);
+        }
+        let f = xnpv(cur, cfs, years);
+        if prev_f.is_finite() && f.is_finite() && prev_f == 0.0 {
+            return Ok(prev_r);
+        }
+        if prev_f.is_finite() && f.is_finite() && prev_f.signum() != f.signum() {
+            brackets.push((prev_r, cur));
+        }
+        prev_r = cur;
+        prev_f = f;
+    }
+    if brackets.is_empty() {
+        return Err(ParamError(format!("{label} did not converge to a rate > -1")));
+    }
+    // Prefer the bracket closest to the guess.
+    brackets.sort_by(|a, b| {
+        let da = ((a.0 + a.1) / 2.0 - guess).abs();
+        let db = ((b.0 + b.1) / 2.0 - guess).abs();
+        da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
+    });
+    let (mut lo, mut hi) = brackets[0];
+    let mut flo = xnpv(lo, cfs, years);
+    for _ in 0..200 {
+        let mid = (lo + hi) / 2.0;
+        let fm = xnpv(mid, cfs, years);
+        if fm == 0.0 || (hi - lo).abs() <= 1e-14 * (1.0 + mid.abs()) {
+            return Ok(mid);
+        }
+        if flo.signum() == fm.signum() {
+            lo = mid;
+            flo = fm;
+        } else {
+            hi = mid;
+        }
+    }
+    Ok((lo + hi) / 2.0)
+}
+
+/// Periodic internal rate of return. cashflows[0] is period 0.
+pub fn irr(cashflows: &[BigDec], guess: &BigDec) -> Result<BigDec, ParamError> {
+    let cfs = cf_to_f64(cashflows, "cashflows")?;
+    let years: Vec<f64> = (0..cfs.len()).map(|t| t as f64).collect();
+    let g = guess.to_f64()?;
+    let r = solve_rate(&cfs, &years, g, "irr")?;
+    rate_from_f64(r)
+}
+
+/// Irregular-date internal rate of return, actual/365 day count from the earliest date.
+/// dates need not be sorted; the earliest date is the valuation date.
+pub fn xirr(cashflows: &[BigDec], day_offsets: &[i32], guess: &BigDec) -> Result<BigDec, ParamError> {
+    if cashflows.len() != day_offsets.len() {
+        return Err(ParamError(format!(
+            "cashflows and dates must have the same length, got {} and {}",
+            cashflows.len(),
+            day_offsets.len()
+        )));
+    }
+    let cfs = cf_to_f64(cashflows, "cashflows")?;
+    let min_day = *day_offsets.iter().min().unwrap();
+    let years: Vec<f64> = day_offsets
+        .iter()
+        .map(|d| (*d - min_day) as f64 / 365.0)
+        .collect();
+    let g = guess.to_f64()?;
+    let r = solve_rate(&cfs, &years, g, "xirr")?;
+    rate_from_f64(r)
+}
+
+/// Modified internal rate of return.
+/// Negative flows are discounted to period 0 at finance_rate;
+/// positive flows are compounded to the final period at reinvest_rate.
+pub fn mirr(
+    cashflows: &[BigDec],
+    finance_rate: &BigDec,
+    reinvest_rate: &BigDec,
+) -> Result<BigDec, ParamError> {
+    let cfs = cf_to_f64(cashflows, "cashflows")?;
+    let fr = finance_rate.to_f64()?;
+    let rr = reinvest_rate.to_f64()?;
+    if !fr.is_finite() || fr <= -1.0 {
+        return Err(ParamError("finance_rate must be a finite rate > -1".to_string()));
+    }
+    if !rr.is_finite() || rr <= -1.0 {
+        return Err(ParamError("reinvest_rate must be a finite rate > -1".to_string()));
+    }
+    let n = cfs.len();
+    let last = (n - 1) as f64;
+    let mut pv_neg = 0.0;
+    let mut fv_pos = 0.0;
+    for (t, cf) in cfs.iter().enumerate() {
+        if *cf < 0.0 {
+            pv_neg += cf / (1.0 + fr).powi(t as i32);
+        } else if *cf > 0.0 {
+            fv_pos += cf * (1.0 + rr).powf(last - t as f64);
+        }
+    }
+    if pv_neg == 0.0 || fv_pos == 0.0 {
+        return Err(ParamError(
+            "mirr requires both negative and positive cash flows".to_string(),
+        ));
+    }
+    let ratio = fv_pos / -pv_neg;
+    if ratio <= 0.0 || !ratio.is_finite() {
+        return Err(ParamError("mirr result is not finite".to_string()));
+    }
+    let val = ratio.powf(1.0 / last) - 1.0;
+    rate_from_f64(val)
+}

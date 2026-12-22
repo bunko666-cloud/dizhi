@@ -1,4 +1,4 @@
-comment = 'dizhi (帝雉): Commercial allocation, Taiwan VAT, tiered fees, installment amortization, NPV/CAGR & Taiwan uppercase currency functions'
+comment = 'dizhi (帝雉): Commercial allocation, Taiwan VAT, tiered fees, installment amortization, NPV/CAGR/IRR/XIRR/MIRR & Taiwan uppercase currency functions'
 default_version = '@CARGO_VERSION@'
 module_pathname = '$libdir/dizhi'
 relocatable = false

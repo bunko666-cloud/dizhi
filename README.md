@@ -18,12 +18,12 @@
 
 `dizhi`（帝雉，*Syrmaticus mikado*，台灣千元鈔背面守護神鳥）延續台灣野生動物 PostgreSQL 擴充家族的核心理念：**以函數式純函式（`IMMUTABLE STRICT PARALLEL SAFE`）讓帳務分攤、營業稅拆算、階梯手續費與期數攤還直接在 PostgreSQL 記憶體中貼近資料執行**，不需將大量交易明細序列化搬運至應用層算完再寫回，也不讓 IEEE-754 `float8` 漂移滲入總帳與對帳流程。
 
-- **全部 16 支公開函式皆為 `IMMUTABLE STRICT PARALLEL SAFE`**：可直接用於 `GENERATED ALWAYS AS (...) STORED` 生成欄位、運算式索引（Expression Index）與平行查詢（Parallel Query）。
+- **全部 19 支公開函式皆為 `IMMUTABLE STRICT PARALLEL SAFE`**：可直接用於 `GENERATED ALWAYS AS (...) STORED` 生成欄位、運算式索引（Expression Index）與平行查詢（Parallel Query）。
 - **零浮點誤差核心（`BigUint` + `BigDec`）**：內建無外部依賴的任意精度十進位核心（base 2³² `BigUint` 與 `BigDec`），保證商業分攤總和恆等於原始金額（一分不差）、銀行家四捨六入五成雙與台灣稅法四捨五入精確無誤。
 - **台灣商業與稅務在地語意**：內建台灣營業稅 5% 內含／外加雙向拆算（`gross = net + tax` 恆成立）、國稅局元位四捨五入，以及台灣法定支票／發票中文大寫金額（`壹貳參肆伍陸柒捌玖拾佰仟萬億兆` 與精確補零規則）。
 - **明確的錯誤契約**：不合法輸入（空陣列、負權重、總權重為零、負本金、超出範圍的 `scale`、`NaN`／`Infinity` 等）統一拋出標準 `SQLSTATE 22023`（`invalid_parameter_value`）。
 
-## 功能總覽（16 支 `IMMUTABLE STRICT PARALLEL SAFE` 函式）
+## 功能總覽（19 支 `IMMUTABLE STRICT PARALLEL SAFE` 函式）
 
 ### Group A：精確商業分攤與捨入（4 支）
 
@@ -60,6 +60,17 @@
 | 14 | `dizhi_tw_amount_upper(amount bigint) -> text` | 台灣法定中文大寫金額（支援至千兆與負數）：`dizhi_tw_amount_upper(1234500)` → `'壹佰貳拾參萬肆仟伍佰元整'` |
 | 15 | `dizhi_reconcile_diff(expected numeric, actual numeric, tolerance numeric DEFAULT 0) -> jsonb` | 帳務對帳差異分析（`status` 為 `MATCH`／`OVER`／`SHORT`、`diff`、`abs_diff`、`within_tolerance`） |
 | 16 | `dizhi_prorate_days(amount numeric, used_days integer, total_days integer, scale integer DEFAULT 0) -> numeric` | 訂閱／租約按日比例計費：`dizhi_prorate_days(1000, 10, 30, 2)` → `333.33` |
+
+### 0.2.0 新增：IRR、XIRR、MIRR（3 支）
+
+| # | 函式簽章 | 說明與範例 |
+| :---: | :--- | :--- |
+| 17 | `dizhi_irr(cashflows numeric[], guess numeric DEFAULT 0.1) -> numeric` | 等距期數內部報酬率，`cashflows[0]` 為第 0 期。`dizhi_irr(ARRAY[-100, 39, 59, 55, 20])` → `0.28094842` |
+| 18 | `dizhi_xirr(cashflows numeric[], dates date[], guess numeric DEFAULT 0.1) -> numeric` | 不規則日期內部報酬率，以最早日期為基準、實際天數 / 365。`dizhi_xirr(ARRAY[-10000, 2750, 4250, 3250, 2750], ARRAY['2008-01-01','2008-03-01','2008-10-30','2009-02-15','2009-04-01'])` → `0.37336253` |
+| 19 | `dizhi_mirr(cashflows numeric[], finance_rate numeric, reinvest_rate numeric) -> numeric` | 修正內部報酬率：負現金流以融資利率折回第 0 期，正現金流以再投資利率滾到最後一期。`dizhi_mirr(ARRAY[-120000, 39000, 30000, 21000, 37000, 46000], 0.10, 0.12)` → `0.12609413` |
+
+三支新函式同樣是 `IMMUTABLE STRICT PARALLEL SAFE`。現金流必須同時含正值與負值，長度不一致或利率不大於 -1 時回傳 SQLSTATE `22023`。結果四捨五入到小數 8 位。求解先用牛頓法，不收斂時改用二分法。
+
 
 ## PostgreSQL 19.0 實測範例
 

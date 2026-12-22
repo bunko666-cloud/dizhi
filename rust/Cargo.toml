@@ -1,8 +1,8 @@
 [package]
 name = "dizhi"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "dizhi (帝雉) — Commercial allocation, Taiwan VAT, progressive tiered fees, installment amortization, NPV/CAGR & Taiwan uppercase currency functions for PostgreSQL in Rust (pgrx)"
+description = "dizhi (帝雉) — Commercial allocation, Taiwan VAT, progressive tiered fees, installment amortization, NPV/CAGR/IRR/XIRR/MIRR & Taiwan uppercase currency functions for PostgreSQL in Rust (pgrx)"
 license = "Apache-2.0"
 
 [lib]

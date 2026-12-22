@@ -1,8 +1,8 @@
-//! 帝雉 (dizhi) 0.1.0 — Commercial allocation, Taiwan VAT, progressive tiered fees,
+//! 帝雉 (dizhi) 0.2.0 — Commercial allocation, Taiwan VAT, progressive tiered fees,
 //! installment amortization, NPV/CAGR, Taiwan uppercase currency, reconciliation & day proration
 //! for PostgreSQL in Rust (pgrx 0.19.5).
 //!
-//! All 16 public functions are IMMUTABLE + PARALLEL SAFE + STRICT pure functions.
+//! All 19 public functions are IMMUTABLE + PARALLEL SAFE + STRICT pure functions.
 
 use pgrx::prelude::*;
 use pgrx::AnyNumeric;
@@ -240,6 +240,59 @@ fn dizhi_prorate_days(
 ) -> AnyNumeric {
     let a = num_to_dec(&amount);
     let res = ok(finance::prorate_days(&a, used_days, total_days, scale));
+    dec_to_num(&res)
+}
+
+
+// =========================================================================
+// Group E (0.2.0): IRR, XIRR, MIRR
+// =========================================================================
+
+#[pg_extern(immutable, parallel_safe)]
+fn dizhi_irr(
+    cashflows: Array<AnyNumeric>,
+    guess: default!(AnyNumeric, "0.1"),
+) -> AnyNumeric {
+    let cf = array_to_decs(cashflows, "cashflows");
+    let g = num_to_dec(&guess);
+    let res = ok(finance::irr(&cf, &g));
+    dec_to_num(&res)
+}
+
+#[pg_extern(immutable, parallel_safe)]
+fn dizhi_xirr(
+    cashflows: Array<AnyNumeric>,
+    dates: Array<pgrx::datum::Date>,
+    guess: default!(AnyNumeric, "0.1"),
+) -> AnyNumeric {
+    let cf = array_to_decs(cashflows, "cashflows");
+    let mut days = Vec::with_capacity(dates.len());
+    for item in dates {
+        match item {
+            Some(d) => {
+                if !d.is_finite() {
+                    fail("dates array must not contain infinity or -infinity".to_string());
+                }
+                days.push(d.to_pg_epoch_days());
+            }
+            None => fail("dates array must not contain NULL elements".to_string()),
+        }
+    }
+    let g = num_to_dec(&guess);
+    let res = ok(finance::xirr(&cf, &days, &g));
+    dec_to_num(&res)
+}
+
+#[pg_extern(immutable, parallel_safe)]
+fn dizhi_mirr(
+    cashflows: Array<AnyNumeric>,
+    finance_rate: AnyNumeric,
+    reinvest_rate: AnyNumeric,
+) -> AnyNumeric {
+    let cf = array_to_decs(cashflows, "cashflows");
+    let fr = num_to_dec(&finance_rate);
+    let rr = num_to_dec(&reinvest_rate);
+    let res = ok(finance::mirr(&cf, &fr, &rr));
     dec_to_num(&res)
 }
 
